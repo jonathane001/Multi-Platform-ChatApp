@@ -25,8 +25,7 @@ public class ChatApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        // --- Connection Screen ---
-        // Ask user for their name before connecting
+        // Login screen where the user enters their name
         TextField nameField = new TextField();
         nameField.setPromptText("Enter your name");
         Button connectButton = new Button("Connect");
@@ -37,7 +36,7 @@ public class ChatApp extends Application {
 
         Scene loginScene = new Scene(loginBox, 300, 200);
 
-        // --- Chat Screen ---
+        // Chat screen with a message display area and input field
         chatArea = new TextArea();
         chatArea.setEditable(false);
         chatArea.setWrapText(true);
@@ -56,7 +55,7 @@ public class ChatApp extends Application {
 
         Scene chatScene = new Scene(chatLayout, 500, 400);
 
-        // --- Connect Button Logic ---
+        // When the user clicks Connect
         connectButton.setOnAction(e -> {
             String name = nameField.getText().trim();
             if (name.isEmpty()) {
@@ -70,13 +69,11 @@ public class ChatApp extends Application {
                 writer = new PrintWriter(socket.getOutputStream(), true);
                 reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-                // Server sends "SERVER: Enter your username:" first - read and discard it
+                // Read the server's prompt then send our name
                 reader.readLine();
-
-                // Send our name to the server
                 writer.println(name);
 
-                // Start background thread to receive messages
+                // Start listening for messages in the background
                 startIncomingMessageThread();
 
                 // Switch to the chat screen
@@ -88,13 +85,11 @@ public class ChatApp extends Application {
             }
         });
 
-        // --- Send Button Logic ---
+        // Send message on button click or pressing Enter
         sendButton.setOnAction(e -> sendMessage());
-
-        // --- Enter Key also sends message ---
         inputField.setOnAction(e -> sendMessage());
 
-        // --- Clean shutdown when window is closed ---
+        // Close the socket when the window is closed
         primaryStage.setOnCloseRequest(e -> {
             try {
                 if (socket != null) socket.close();
@@ -108,7 +103,7 @@ public class ChatApp extends Application {
         primaryStage.show();
     }
 
-    // Send message to the server
+    // Sends the message typed in the input field to the server
     private void sendMessage() {
         String message = inputField.getText().trim();
         if (!message.isEmpty() && writer != null) {
@@ -117,7 +112,7 @@ public class ChatApp extends Application {
         }
     }
 
-    // Background thread to listen for incoming messages
+    // Background thread that listens for incoming messages from the server
     private void startIncomingMessageThread() {
         Thread incomingThread = new Thread(() -> {
             String message;
